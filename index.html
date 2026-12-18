@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizCraft — Interactive Knowledge Challenge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button id="brandBtn" class="brand" type="button" aria-label="Return to QuizCraft home">
+        <span class="brand-mark" aria-hidden="true">Q</span>
+        <span class="brand-text">QuizCraft</span>
+      </button>
+
+      <div class="topbar-actions">
+        <button id="openBuilderBtn" class="btn btn-ghost" type="button">
+          + Custom Quiz
+        </button>
+        <button
+          id="themeToggleBtn"
+          class="icon-btn"
+          type="button"
+          aria-label="Toggle dark mode"
+          title="Toggle dark mode"
+        >
+          <span id="themeIcon" aria-hidden="true">☾</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- HOME / SETUP VIEW -->
+      <section id="homeView" class="view active" aria-labelledby="heroHeading">
+        <div class="hero">
+          <p class="eyebrow">Interactive Knowledge Studio</p>
+          <h1 id="heroHeading">Test what you know, learn what you don’t.</h1>
+          <p class="hero-subtitle">
+            Pick a topic, tune the pace, and challenge yourself with curated questions,
+            instant explanations, and custom quiz decks.
+          </p>
+        </div>
+
+        <div class="setup-grid">
+          <div class="card setup-card">
+            <div class="section-header">
+              <h2>1. Choose a Category</h2>
+              <span id="totalAvailableBadge" class="pill">0 questions</span>
+            </div>
+            <div id="categoryGrid" class="category-grid" role="radiogroup" aria-label="Quiz categories"></div>
+          </div>
+
+          <div class="card config-card">
+            <h2>2. Configure Session</h2>
+
+            <div class="control-group">
+              <label class="control-label">Difficulty</label>
+              <div id="difficultyGroup" class="segmented" role="radiogroup" aria-label="Difficulty">
+                <button type="button" class="seg-btn active" data-difficulty="all">Mixed</button>
+                <button type="button" class="seg-btn" data-difficulty="easy">Easy</button>
+                <button type="button" class="seg-btn" data-difficulty="medium">Medium</button>
+                <button type="button" class="seg-btn" data-difficulty="hard">Hard</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label">Questions</label>
+              <div id="countGroup" class="segmented" role="radiogroup" aria-label="Question count">
+                <button type="button" class="seg-btn" data-count="5">5</button>
+                <button type="button" class="seg-btn active" data-count="10">10</button>
+                <button type="button" class="seg-btn" data-count="15">15</button>
+                <button type="button" class="seg-btn" data-count="0">All</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label">Timer Mode</label>
+              <div id="timerGroup" class="segmented" role="radiogroup" aria-label="Timer per question">
+                <button type="button" class="seg-btn active" data-timer="20">20s / Q</button>
+                <button type="button" class="seg-btn" data-timer="30">30s / Q</button>
+                <button type="button" class="seg-btn" data-timer="0">Untimed</button>
+              </div>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-title">Shuffle Options</div>
+                <div class="toggle-desc">Randomize answer order each round</div>
+              </div>
+              <label class="switch">
+                <input id="shuffleOptionsInput" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <button id="startQuizBtn" class="btn btn-primary btn-lg full-width" type="button">
+              Start Quiz
+            </button>
+          </div>
+        </div>
+
+        <section class="card leaderboard-card" aria-labelledby="scoresHeading">
+          <div class="section-header">
+            <h2 id="scoresHeading">Recent High Scores</h2>
+            <button id="clearScoresBtn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+          </div>
+          <div id="highScoresList" class="scores-list"></div>
+        </section>
+      </section>
+
+      <!-- QUIZ STAGE VIEW -->
+      <section id="quizView" class="view" aria-live="polite">
+        <div class="quiz-hud">
+          <div class="hud-left">
+            <button id="quitQuizBtn" class="btn btn-ghost btn-sm" type="button">← Exit</button>
+            <span id="quizCategoryTag" class="pill">Category</span>
+            <span id="quizDifficultyTag" class="pill pill-muted">Medium</span>
+          </div>
+
+          <div class="hud-stats">
+            <div class="stat-chip" title="Current streak">
+              <span class="stat-label">Streak</span>
+              <span id="streakValue" class="stat-val">0</span>
+            </div>
+            <div class="stat-chip">
+              <span class="stat-label">Score</span>
+              <span id="scoreValue" class="stat-val">0</span>
+            </div>
+            <div id="timerChip" class="stat-chip timer-chip">
+              <span class="stat-label">Time</span>
+              <span id="timerValue" class="stat-val">20s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-wrap" aria-label="Quiz progress">
+          <div class="progress-meta">
+            <span id="questionCounter">Question 1 of 10</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <article class="card question-card">
+          <h2 id="questionText" class="question-text">Loading question...</h2>
+
+          <div id="optionsContainer" class="options-list" role="listbox" aria-label="Answer options"></div>
+
+          <div id="feedbackBox" class="feedback-box hidden" role="status">
+            <div class="feedback-header">
+              <span id="feedbackBadge" class="feedback-badge">Correct</span>
+              <span id="pointsEarned" class="points-earned">+100 pts</span>
+            </div>
+            <p id="explanationText" class="explanation-text"></p>
+          </div>
+
+          <div class="question-footer">
+            <span class="keyboard-hint">Tip: Press 1–4 to answer, Enter for next</span>
+            <button id="nextQuestionBtn" class="btn btn-primary hidden" type="button">
+              Next Question →
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- RESULTS & REVIEW VIEW -->
+      <section id="resultsView" class="view" aria-labelledby="resultsHeading">
+        <div class="card results-hero">
+          <div id="resultRing" class="score-ring" style="--pct: 0">
+            <div class="score-ring-inner">
+              <span id="finalPercent" class="ring-percent">0%</span>
+              <span class="ring-label">Accuracy</span>
+            </div>
+          </div>
+
+          <div class="results-summary">
+            <p id="resultVerdict" class="eyebrow">Well Played</p>
+            <h2 id="resultsHeading">Quiz Complete!</h2>
+            <p id="resultSubtext" class="hero-subtitle"></p>
+
+            <div class="results-metrics">
+              <div class="metric-box">
+                <span class="metric-num" id="finalScore">0</span>
+                <span class="metric-lbl">Total Points</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-num" id="finalCorrect">0/0</span>
+                <span class="metric-lbl">Correct</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-num" id="finalStreak">0</span>
+                <span class="metric-lbl">Best Streak</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-num" id="finalAvgTime">0s</span>
+                <span class="metric-lbl">Avg Time</span>
+              </div>
+            </div>
+
+            <div class="results-actions">
+              <button id="playAgainBtn" class="btn btn-primary" type="button">Play Again</button>
+              <button id="backHomeBtn" class="btn btn-secondary" type="button">Change Topic</button>
+            </div>
+          </div>
+        </div>
+
+        <section class="card review-card">
+          <div class="section-header">
+            <h3>Answer Review</h3>
+            <div id="reviewFilterGroup" class="segmented">
+              <button type="button" class="seg-btn active" data-filter="all">All</button>
+              <button type="button" class="seg-btn" data-filter="wrong">Incorrect Only</button>
+            </div>
+          </div>
+          <div id="reviewList" class="review-list"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- CUSTOM QUIZ BUILDER MODAL -->
+  <div id="builderModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="builderTitle">
+    <div class="modal-panel card">
+      <div class="section-header">
+        <h2 id="builderTitle">Create Custom Question</h2>
+        <button id="closeBuilderBtn" class="icon-btn" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <p class="modal-desc">
+        Add your own questions to the <strong>Custom Deck</strong> category. Saved locally in your browser.
+      </p>
+
+      <form id="customQuestionForm" class="builder-form">
+        <div class="form-row">
+          <label for="cqPrompt">Question Prompt</label>
+          <textarea id="cqPrompt" rows="2" required placeholder="e.g., Which HTTP status code indicates a resource was created?"></textarea>
+        </div>
+
+        <div class="options-inputs">
+          <div class="form-row">
+            <label for="cqOpt0">Option A</label>
+            <input id="cqOpt0" type="text" required placeholder="200 OK" />
+          </div>
+          <div class="form-row">
+            <label for="cqOpt1">Option B</label>
+            <input id="cqOpt1" type="text" required placeholder="201 Created" />
+          </div>
+          <div class="form-row">
+            <label for="cqOpt2">Option C</label>
+            <input id="cqOpt2" type="text" required placeholder="204 No Content" />
+          </div>
+          <div class="form-row">
+            <label for="cqOpt3">Option D</label>
+            <input id="cqOpt3" type="text" required placeholder="400 Bad Request" />
+          </div>
+        </div>
+
+        <div class="form-split">
+          <div class="form-row">
+            <label for="cqCorrect">Correct Answer</label>
+            <select id="cqCorrect">
+              <option value="0">Option A</option>
+              <option value="1">Option B</option>
+              <option value="2">Option C</option>
+              <option value="3">Option D</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label for="cqDifficulty">Difficulty</label>
+            <select id="cqDifficulty">
+              <option value="easy">Easy</option>
+              <option value="medium" selected>Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label for="cqExplanation">Explanation (optional)</label>
+          <input id="cqExplanation" type="text" placeholder="HTTP 201 Created means the request succeeded and led to a new resource." />
+        </div>
+
+        <div class="modal-footer">
+          <span id="customDeckCount" class="pill pill-muted">0 custom questions</span>
+          <div class="modal-btns">
+            <button id="clearCustomBtn" class="btn btn-ghost btn-sm" type="button">Clear Custom Deck</button>
+            <button class="btn btn-primary" type="submit">Add Question</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
